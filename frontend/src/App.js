@@ -15,6 +15,7 @@ import ViewIssuedBooks from "./pages/transactions/ViewIssuedBooks";
 import MembershipReport from "./pages/reports/MembershipReport";
 import BookReport from "./pages/reports/BookReport";
 import { Toaster } from "./components/ui/sonner";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
   const [user, setUser] = useState(null);
