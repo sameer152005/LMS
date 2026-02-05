@@ -83,6 +83,13 @@ function App() {
               <Route path="/transactions/view-issued" element={<ViewIssuedBooks user={user} onLogout={handleLogout} />} />
               <Route path="/reports/membership" element={<MembershipReport user={user} onLogout={handleLogout} />} />
               <Route path="/reports/books" element={<BookReport user={user} onLogout={handleLogout} />} />
+              
+              {/* Catch unauthorized access to admin routes */}
+              <Route path="/maintenance/*" element={<Navigate to="/" />} />
+              {user.role !== 'admin' && <Route path="/transactions/issue-book" element={<Navigate to="/" />} />}
+              
+              {/* Catch all other routes */}
+              <Route path="*" element={<Navigate to="/" />} />
             </>
           ) : (
             <Route path="*" element={<Navigate to="/login" />} />
