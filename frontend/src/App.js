@@ -1,52 +1,95 @@
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import Login from "./pages/Login";
+import AdminDashboard from "./pages/AdminDashboard";
+import UserDashboard from "./pages/UserDashboard";
+import AddMembership from "./pages/maintenance/AddMembership";
+import UpdateMembership from "./pages/maintenance/UpdateMembership";
+import AddUser from "./pages/maintenance/AddUser";
+import UpdateUser from "./pages/maintenance/UpdateUser";
+import IssueBook from "./pages/transactions/IssueBook";
+import ReturnBook from "./pages/transactions/ReturnBook";
+import RequestBook from "./pages/transactions/RequestBook";
+import ViewIssuedBooks from "./pages/transactions/ViewIssuedBooks";
+import MembershipReport from "./pages/reports/MembershipReport";
+import BookReport from "./pages/reports/BookReport";
+import { Toaster } from "./components/ui/sonner";
 
 function App() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    const userData = localStorage.getItem('user');
+    if (token && userData) {
+      setUser(JSON.parse(userData));
+    }
+    setLoading(false);
+  }, []);
+
+  const handleLogin = (userData, token) => {
+    localStorage.setItem('token', token);
+    localStorage.setItem('user', JSON.stringify(userData));
+    setUser(userData);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    setUser(null);
+  };
+
+  if (loading) {
+    return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
+  }
+
   return (
     <div className="App">
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
+          <Route 
+            path="/login" 
+            element={!user ? <Login onLogin={handleLogin} /> : <Navigate to="/" />} 
+          />
+          
+          {/* Protected Routes */}
+          {user ? (
+            <>
+              <Route 
+                path="/" 
+                element={
+                  user.role === 'admin' ? 
+                    <AdminDashboard user={user} onLogout={handleLogout} /> : 
+                    <UserDashboard user={user} onLogout={handleLogout} />
+                } 
+              />
+              
+              {/* Admin Only Routes */}
+              {user.role === 'admin' && (
+                <>
+                  <Route path="/maintenance/add-membership" element={<AddMembership user={user} onLogout={handleLogout} />} />
+                  <Route path="/maintenance/update-membership" element={<UpdateMembership user={user} onLogout={handleLogout} />} />
+                  <Route path="/maintenance/add-user" element={<AddUser user={user} onLogout={handleLogout} />} />
+                  <Route path="/maintenance/update-user" element={<UpdateUser user={user} onLogout={handleLogout} />} />
+                  <Route path="/transactions/issue-book" element={<IssueBook user={user} onLogout={handleLogout} />} />
+                </>
+              )}
+              
+              {/* Common Routes */}
+              <Route path="/transactions/return-book" element={<ReturnBook user={user} onLogout={handleLogout} />} />
+              <Route path="/transactions/request-book" element={<RequestBook user={user} onLogout={handleLogout} />} />
+              <Route path="/transactions/view-issued" element={<ViewIssuedBooks user={user} onLogout={handleLogout} />} />
+              <Route path="/reports/membership" element={<MembershipReport user={user} onLogout={handleLogout} />} />
+              <Route path="/reports/books" element={<BookReport user={user} onLogout={handleLogout} />} />
+            </>
+          ) : (
+            <Route path="*" element={<Navigate to="/login" />} />
+          )}
         </Routes>
       </BrowserRouter>
+      <Toaster />
     </div>
   );
 }
