@@ -56,45 +56,103 @@ function App() {
           />
           
           {/* Protected Routes */}
-          {user ? (
-            <>
-              <Route 
-                path="/" 
-                element={
-                  user.role === 'admin' ? 
-                    <AdminDashboard user={user} onLogout={handleLogout} /> : 
-                    <UserDashboard user={user} onLogout={handleLogout} />
-                } 
-              />
-              
-              {/* Admin Only Routes */}
-              {user.role === 'admin' && (
-                <>
-                  <Route path="/maintenance/add-membership" element={<AddMembership user={user} onLogout={handleLogout} />} />
-                  <Route path="/maintenance/update-membership" element={<UpdateMembership user={user} onLogout={handleLogout} />} />
-                  <Route path="/maintenance/add-user" element={<AddUser user={user} onLogout={handleLogout} />} />
-                  <Route path="/maintenance/update-user" element={<UpdateUser user={user} onLogout={handleLogout} />} />
-                  <Route path="/transactions/issue-book" element={<IssueBook user={user} onLogout={handleLogout} />} />
-                </>
-              )}
-              
-              {/* Common Routes */}
-              <Route path="/transactions/return-book" element={<ReturnBook user={user} onLogout={handleLogout} />} />
-              <Route path="/transactions/request-book" element={<RequestBook user={user} onLogout={handleLogout} />} />
-              <Route path="/transactions/view-issued" element={<ViewIssuedBooks user={user} onLogout={handleLogout} />} />
-              <Route path="/reports/membership" element={<MembershipReport user={user} onLogout={handleLogout} />} />
-              <Route path="/reports/books" element={<BookReport user={user} onLogout={handleLogout} />} />
-              
-              {/* Catch unauthorized access to admin routes */}
-              <Route path="/maintenance/*" element={<Navigate to="/" />} />
-              {user.role !== 'admin' && <Route path="/transactions/issue-book" element={<Navigate to="/" />} />}
-              
-              {/* Catch all other routes */}
-              <Route path="*" element={<Navigate to="/" />} />
-            </>
-          ) : (
-            <Route path="*" element={<Navigate to="/login" />} />
-          )}
+          <Route 
+            path="/" 
+            element={
+              <ProtectedRoute user={user}>
+                {user?.role === 'admin' ? 
+                  <AdminDashboard user={user} onLogout={handleLogout} /> : 
+                  <UserDashboard user={user} onLogout={handleLogout} />}
+              </ProtectedRoute>
+            } 
+          />
+          
+          {/* Admin Only Routes */}
+          <Route 
+            path="/maintenance/add-membership" 
+            element={
+              <ProtectedRoute user={user} requireAdmin>
+                <AddMembership user={user} onLogout={handleLogout} />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/maintenance/update-membership" 
+            element={
+              <ProtectedRoute user={user} requireAdmin>
+                <UpdateMembership user={user} onLogout={handleLogout} />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/maintenance/add-user" 
+            element={
+              <ProtectedRoute user={user} requireAdmin>
+                <AddUser user={user} onLogout={handleLogout} />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/maintenance/update-user" 
+            element={
+              <ProtectedRoute user={user} requireAdmin>
+                <UpdateUser user={user} onLogout={handleLogout} />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/transactions/issue-book" 
+            element={
+              <ProtectedRoute user={user} requireAdmin>
+                <IssueBook user={user} onLogout={handleLogout} />
+              </ProtectedRoute>
+            } 
+          />
+          
+          {/* Common Protected Routes */}
+          <Route 
+            path="/transactions/return-book" 
+            element={
+              <ProtectedRoute user={user}>
+                <ReturnBook user={user} onLogout={handleLogout} />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/transactions/request-book" 
+            element={
+              <ProtectedRoute user={user}>
+                <RequestBook user={user} onLogout={handleLogout} />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/transactions/view-issued" 
+            element={
+              <ProtectedRoute user={user}>
+                <ViewIssuedBooks user={user} onLogout={handleLogout} />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/reports/membership" 
+            element={
+              <ProtectedRoute user={user}>
+                <MembershipReport user={user} onLogout={handleLogout} />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/reports/books" 
+            element={
+              <ProtectedRoute user={user}>
+                <BookReport user={user} onLogout={handleLogout} />
+              </ProtectedRoute>
+            } 
+          />
+          
+          {/* Catch all - redirect to login if not authenticated, else home */}
+          <Route path="*" element={user ? <Navigate to="/" replace /> : <Navigate to="/login" replace />} />
         </Routes>
       </BrowserRouter>
       <Toaster />
